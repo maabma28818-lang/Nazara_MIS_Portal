@@ -1,0 +1,25 @@
+{% extends 'layout.html' %}
+{% block body %}
+<h2 class="mb-4">Tactical Level: Marketing & Ad-Tech</h2>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <table class="table table-hover">
+            <thead class="table-dark">
+                <tr><th>ID</th><th>Platform</th><th>Cost Per Install (CPI)</th><th>ROAS (%)</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+                {% for row in campaigns %}
+                <tr>
+                    <td>{{ row[0] }}</td>
+                    <td><i class="fas fa-ad text-muted me-2"></i>{{ row[1] }}</td>
+                    <td>${{ row[2] }}</td>
+                    <td class="{% if row[3] > 100 %}text-success fw-bold{% else %}text-danger{% endif %}">{{ row[3] }}%</td>
+                    <td><span class="badge {% if row[4]=='Active' %}bg-success{% else %}bg-secondary{% endif %}">{{ row[4] }}</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

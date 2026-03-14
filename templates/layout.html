@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nazara Enterprise MIS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <div class="sidebar-header d-flex align-items-center justify-content-between mb-4">
+                <div>
+                    <div class="sidebar-logo">Nazara</div>
+                    <div class="sidebar-subtitle">Enterprise MIS</div>
+                </div>
+                <i class="fas fa-chart-line sidebar-logo-icon"></i>
+            </div>
+
+            <nav class="nav flex-column sidebar-nav">
+                <a href="{{ url_for('dashboard') }}"
+                   class="nav-link {% if request.path == '/' %}active{% endif %}">
+                    <i class="fas fa-gauge-high me-2"></i>
+                    Strategic Dashboard
+                </a>
+                <a href="{{ url_for('analytics') }}"
+                   class="nav-link {% if request.path.startswith('/analytics') %}active{% endif %}">
+                    <i class="fas fa-users-line me-2"></i>
+                    User Analytics
+                </a>
+                <a href="{{ url_for('esports') }}"
+                   class="nav-link {% if request.path.startswith('/esports') %}active{% endif %}">
+                    <i class="fas fa-trophy me-2"></i>
+                    NODWIN eSports
+                </a>
+                <a href="{{ url_for('compliance') }}"
+                   class="nav-link {% if request.path.startswith('/compliance') %}active{% endif %}">
+                    <i class="fas fa-scale-balanced me-2"></i>
+                    Acquisition & Compliance
+                </a>
+            </nav>
+
+            <div class="sidebar-footer mt-auto small">
+                <div class="mb-2">
+                    <div>© {{ 2026 }} Nazara Technologies</div>
+                    <div class="text-white-50">Management Information System</div>
+                </div>
+                {% if session.get('loggedin') %}
+                    <div class="d-flex align-items-center justify-content-between gap-2 pt-2 border-top border-danger-subtle">
+                        <div class="text-white-50 small">
+                            Logged in as <span class="fw-semibold text-white">{{ session.get('username') }}</span>
+                        </div>
+                        <a href="{{ url_for('logout') }}" class="btn btn-sm btn-outline-light">
+                            <i class="fas fa-right-from-bracket me-1"></i>
+                            Logout
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-bar d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="page-title">
+                        {% block page_title %}Nazara Enterprise MIS{% endblock %}
+                    </h1>
+                    <p class="page-subtitle">
+                        {% block page_subtitle %}Executive view across games, esports, and acquisitions.{% endblock %}
+                    </p>
+                </div>
+            </header>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="alerts-wrapper">
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            {% block body %}{% endblock %}
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

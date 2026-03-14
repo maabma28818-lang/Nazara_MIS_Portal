@@ -1,0 +1,110 @@
+{% extends 'layout.html' %}
+
+{% block page_title %}Acquisition & Compliance Cockpit{% endblock %}
+{% block page_subtitle %}Evaluate financial health, ESG alignment and BRSR readiness of target companies.{% endblock %}
+
+{% block body %}
+<section class="mb-4">
+    <div class="row g-3">
+        <div class="col-md-4">
+            <div class="card kpi-card kpi-card-primary">
+                <div class="card-body">
+                    <div class="kpi-label">Pipeline Revenue</div>
+                    <div class="kpi-value">₹ {{ summary.pipeline_value }} Cr</div>
+                    <div class="kpi-meta">Aggregate revenue of evaluated targets</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card kpi-card kpi-card-outline">
+                <div class="card-body">
+                    <div class="kpi-label">Avg Compliance Score</div>
+                    <div class="kpi-value">{{ summary.avg_compliance_score }} / 100</div>
+                    <div class="kpi-meta">Internal ESG &amp; governance scoring</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card kpi-card kpi-card-accent">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="kpi-label">High-Risk Targets</div>
+                        <div class="kpi-value">{{ summary.high_risk_count }}</div>
+                        <div class="kpi-meta">Flagged for deeper diligence</div>
+                    </div>
+                    <button type="button"
+                            class="btn btn-danger btn-sm"
+                            data-action="generate-brsr">
+                        <i class="fas fa-file-shield me-1"></i>
+                        Generate BRSR Report
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section>
+    <div class="card table-card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <div>
+                <h2 class="card-title h6 mb-0">Target Companies – Financial &amp; Compliance Snapshot</h2>
+                <small class="text-muted">Illustrative BRSR-aligned scorecard; wire to diligence data room for production use</small>
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th scope="col">Company</th>
+                        <th scope="col">Sector</th>
+                        <th scope="col" class="text-end">Revenue (₹ Cr)</th>
+                        <th scope="col" class="text-end">EBITDA Margin</th>
+                        <th scope="col" class="text-end">Net Debt / EBITDA</th>
+                        <th scope="col" class="text-end">Compliance Score</th>
+                        <th scope="col" class="text-center">Risk Band</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for t in targets %}
+                    <tr>
+                        <td>{{ t.company_name }}</td>
+                        <td>{{ t.sector }}</td>
+                        <td class="text-end">{{ t.revenue_crore }}</td>
+                        <td class="text-end">{{ t.ebitda_margin }}%</td>
+                        <td class="text-end">{{ "%.1f"|format(t.net_debt_to_ebitda) }}</td>
+                        <td class="text-end">{{ t.compliance_score }}</td>
+                        <td class="text-center">
+                            {% if t.risk_band == 'Low' %}
+                                <span class="badge bg-success-subtle text-success-emphasis">Low</span>
+                            {% elif t.risk_band == 'Medium' %}
+                                <span class="badge bg-warning-subtle text-warning-emphasis">Medium</span>
+                            {% else %}
+                                <span class="badge bg-danger-subtle text-danger-emphasis">High</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+    <div id="brsrToast"
+         class="toast align-items-center text-bg-danger border-0"
+         role="alert"
+         aria-live="assertive"
+         aria-atomic="true">
+        <div class="d-flex">
+            <div class="toast-body">
+                Draft BRSR report generated using the latest compliance snapshot.
+                Wire this button to your reporting engine to export a full report.
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

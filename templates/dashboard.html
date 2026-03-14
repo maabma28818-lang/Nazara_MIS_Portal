@@ -1,0 +1,183 @@
+{% extends 'layout.html' %}
+
+{% block page_title %}Strategic Dashboard{% endblock %}
+{% block page_subtitle %}Executive overview of revenue, users, and monetisation health.{% endblock %}
+
+{% block body %}
+<section class="mb-4">
+    <div class="row g-3">
+        <div class="col-md-3">
+            <div class="card kpi-card kpi-card-primary">
+                <div class="card-body">
+                    <div class="kpi-label">ARPU</div>
+                    <div class="kpi-value">₹ {{ kpis.arpu }}</div>
+                    <div class="kpi-meta">Avg revenue per active user / year</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card kpi-card kpi-card-outline">
+                <div class="card-body">
+                    <div class="kpi-label">LTV</div>
+                    <div class="kpi-value">₹ {{ kpis.ltv }}</div>
+                    <div class="kpi-meta">Estimated lifetime value</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card kpi-card kpi-card-outline">
+                <div class="card-body">
+                    <div class="kpi-label">CAC</div>
+                    <div class="kpi-value">₹ {{ kpis.cac }}</div>
+                    <div class="kpi-meta">Blended acquisition cost</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card kpi-card kpi-card-accent">
+                <div class="card-body">
+                    <div class="kpi-label">Paying Conv.</div>
+                    <div class="kpi-value">{{ kpis.paying_conversion }}%</div>
+                    <div class="kpi-meta">Funnel from active to paying</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="row g-4">
+    <div class="col-lg-7">
+        <div class="card chart-card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="card-title h6 mb-0">Revenue by Business Unit</h2>
+                    <small class="text-muted">Total revenue in INR Crores (illustrative)</small>
+                </div>
+                <span class="badge bg-danger-subtle text-danger-emphasis">
+                    <i class="fas fa-indian-rupee-sign me-1"></i> Growth View
+                </span>
+            </div>
+            <div class="card-body">
+                <canvas id="revenueChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card chart-card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="card-title h6 mb-0">Active Users by Franchise</h2>
+                    <small class="text-muted">Monthly Active Users (in millions)</small>
+                </div>
+                <span class="badge bg-danger text-white">
+                    <i class="fas fa-users me-1"></i> Engagement
+                </span>
+            </div>
+            <div class="card-body">
+                <canvas id="activeUsersChart"></canvas>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="mt-4">
+    <div class="card">
+        <div class="card-body d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div>
+                <div class="fw-semibold text-danger text-uppercase small mb-1">Executive Notes</div>
+                <div class="text-muted small">
+                    ARPU, CAC and LTV values are illustrative and should be wired to production data marts
+                    once the Nazara enterprise data warehouse is connected.
+                </div>
+            </div>
+            <div class="text-end">
+                <div class="small text-muted mb-1">Churn (blended)</div>
+                <div class="badge bg-outline-danger text-danger border border-danger">
+                    <i class="fas fa-arrow-trend-up me-1"></i>{{ kpis.churn }}%
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+    const activeUsersCtx = document.getElementById('activeUsersChart').getContext('2d');
+
+    const revenueChart = new Chart(revenueCtx, {
+        type: 'bar',
+        data: {
+            labels: {{ revenue_labels | tojson }},
+            datasets: [{
+                label: 'Total Revenue (INR Cr)',
+                data: {{ revenue_values | tojson }},
+                backgroundColor: '#a30000',
+                borderRadius: 6,
+                borderSkipped: false
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: (ctx) => ` ₹ ${ctx.parsed.y} Cr`
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    grid: { display: false },
+                    ticks: { color: '#444' }
+                },
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        color: '#444',
+                        callback: (value) => `₹ ${value}`
+                    }
+                }
+            }
+        }
+    });
+
+    const activeUsersChart = new Chart(activeUsersCtx, {
+        type: 'pie',
+        data: {
+            labels: {{ user_segments | tojson }},
+            datasets: [{
+                label: 'Active Users (Millions)',
+                data: {{ user_counts | tojson }},
+                backgroundColor: [
+                    '#a30000',
+                    '#e53935',
+                    '#ff6f60'
+                ],
+                borderColor: '#ffffff',
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        usePointStyle: true
+                    }
+                },
+                tooltip: {
+                    callbacks: {
+                        label: (ctx) => `${ctx.label}: ${ctx.parsed}M MAUs`
+                    }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

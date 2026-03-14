@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nazara Technologies - Enterprise MIS Login</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --nazara-red: #a30000;
+            --nazara-red-soft: #c62828;
+            --nazara-light: #ffffff;
+        }
+        body {
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at top left, #ffe5e5, #ffffff);
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+        .login-shell {
+            width: 100%;
+            max-width: 420px;
+            padding: 1.5rem;
+        }
+        .login-card {
+            background-color: var(--nazara-light);
+            border-radius: 1rem;
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.12);
+            border: 1px solid rgba(163, 0, 0, 0.15);
+            overflow: hidden;
+        }
+        .login-header {
+            background: linear-gradient(135deg, var(--nazara-red), var(--nazara-red-soft));
+            color: #ffffff;
+            padding: 1.5rem 1.75rem;
+        }
+        .brand-title {
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+        .brand-subtitle {
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+        .login-body {
+            padding: 1.5rem 1.75rem 1.75rem;
+        }
+        .login-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        .login-muted {
+            font-size: 0.85rem;
+            color: #6c757d;
+            margin-bottom: 1.25rem;
+        }
+        .btn-nazara {
+            background-color: var(--nazara-red);
+            border-color: var(--nazara-red);
+        }
+        .btn-nazara:hover,
+        .btn-nazara:focus {
+            background-color: var(--nazara-red-soft);
+            border-color: var(--nazara-red-soft);
+        }
+        .form-label {
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        .form-control {
+            border-radius: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-shell">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="brand-title">Nazara Technologies</div>
+                <div class="brand-subtitle">Enterprise MIS Portal</div>
+            </div>
+            <div class="login-body">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }} alert-dismissible fade show mb-3" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <h1 class="login-title h5">Sign in to continue</h1>
+                <p class="login-muted">Use your Nazara enterprise credentials to access dashboards and reports.</p>
+
+                <form method="post" class="needs-validation" novalidate>
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Username</label>
+                        <input type="text" class="form-control" id="username" name="username" required autofocus>
+                        <div class="invalid-feedback">
+                            Please enter your username.
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Password</label>
+                        <input type="password" class="form-control" id="password" name="password" required>
+                        <div class="invalid-feedback">
+                            Please enter your password.
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-nazara w-100 mb-2">
+                        Sign In
+                    </button>
+                    <div class="text-center mt-1" style="font-size: 0.8rem;">
+                        New Employee?
+                        <a href="{{ url_for('register') }}" class="text-decoration-none" style="color: var(--nazara-red-soft);">
+                            Register here
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Enable basic client-side validation similar to the main app.
+        (function () {
+            'use strict';
+            const forms = document.querySelectorAll('.needs-validation');
+            Array.prototype.slice.call(forms).forEach(function (form) {
+                form.addEventListener('submit', function (event) {
+                    if (!form.checkValidity()) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                    }
+                    form.classList.add('was-validated');
+                }, false);
+            });
+        })();
+    </script>
+</body>
+</html>

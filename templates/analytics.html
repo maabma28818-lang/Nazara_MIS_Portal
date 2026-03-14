@@ -1,0 +1,170 @@
+{% extends 'layout.html' %}
+
+{% block page_title %}User Analytics & Unified Profiling{% endblock %}
+{% block page_subtitle %}Cross-franchise view across Kiddopia, WCC and multi-product cohorts.{% endblock %}
+
+{% block body %}
+<section class="mb-4">
+    <div class="row g-3">
+        <div class="col-md-3">
+            <div class="card kpi-card kpi-card-primary">
+                <div class="card-body">
+                    <div class="kpi-label">Cohort Month</div>
+                    <div class="kpi-value">{{ retention_summary.cohort_month }}</div>
+                    <div class="kpi-meta">First seen cohort</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card kpi-card kpi-card-outline">
+                <div class="card-body">
+                    <div class="kpi-label">D30 Retention</div>
+                    <div class="kpi-value">{{ retention_summary.d30 }}%</div>
+                    <div class="kpi-meta">Across Kiddopia + WCC</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card kpi-card kpi-card-outline">
+                <div class="card-body">
+                    <div class="kpi-label">D60 Retention</div>
+                    <div class="kpi-value">{{ retention_summary.d60 }}%</div>
+                    <div class="kpi-meta">Cohort stability</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card kpi-card kpi-card-accent">
+                <div class="card-body">
+                    <div class="kpi-label">D90 Retention</div>
+                    <div class="kpi-value">{{ retention_summary.d90 }}%</div>
+                    <div class="kpi-meta">Long-term engagement</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="row g-4">
+    <div class="col-lg-8">
+            <div class="card table-card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="card-title h6 mb-0">Unified User Profiles</h2>
+                    <small class="text-muted">Cross-title stitching for Kiddopia and WCC players</small>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th scope="col">Nazara ID</th>
+                            <th scope="col">Name</th>
+                            <th scope="col">Region</th>
+                            <th scope="col">Kiddopia ID</th>
+                            <th scope="col">WCC ID</th>
+                            <th scope="col">Primary Product</th>
+                            <th scope="col">Last Active</th>
+                            <th scope="col">D30</th>
+                            <th scope="col">D90</th>
+                            <th scope="col">LTV (₹)</th>
+                            <th scope="col">ARPU (₹)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in users %}
+                        <tr>
+                            <td class="text-nowrap">{{ user.nazara_id }}</td>
+                            <td>{{ user.full_name }}</td>
+                            <td>{{ user.region }}</td>
+                            <td>{{ user.kiddopia_id or '-' }}</td>
+                            <td>{{ user.wcc_id or '-' }}</td>
+                            <td>{{ user.primary_product }}</td>
+                            <td class="text-nowrap">{{ user.last_active }}</td>
+                            <td>
+                                <span class="badge bg-danger-subtle text-danger-emphasis">
+                                    {{ user.retention_30d }}%
+                                </span>
+                            </td>
+                            <td>
+                                <span class="badge bg-outline-danger text-danger border border-danger">
+                                    {{ user.retention_90d }}%
+                                </span>
+                            </td>
+                            <td class="text-end text-nowrap">₹ {{ "{:,}".format(user.ltv) }}</td>
+                            <td class="text-end text-nowrap">₹ {{ "{:,}".format(user.arpu) }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <h2 class="card-title h6 mb-0">Add New User Snapshot</h2>
+            </div>
+            <div class="card-body">
+                <form method="post" class="needs-validation" novalidate>
+                    <div class="mb-2">
+                        <label class="form-label">Full Name</label>
+                        <input type="text" name="full_name" class="form-control form-control-sm" required>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Email</label>
+                        <input type="email" name="email" class="form-control form-control-sm" required>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Region</label>
+                        <input type="text" name="region" class="form-control form-control-sm" placeholder="e.g. India, MENA" required>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Primary Product</label>
+                        <select name="primary_product" class="form-select form-select-sm" required>
+                            <option value="" selected disabled>Select title</option>
+                            <option value="Kiddopia">Kiddopia</option>
+                            <option value="World Cricket Championship">World Cricket Championship</option>
+                            <option value="NODWIN eSports">NODWIN eSports</option>
+                            <option value="Multi-product">Multi-product</option>
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Kiddopia ID</label>
+                        <input type="text" name="kiddopia_id" class="form-control form-control-sm" placeholder="Optional">
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">WCC ID</label>
+                        <input type="text" name="wcc_id" class="form-control form-control-sm" placeholder="Optional">
+                    </div>
+                    <div class="row g-2 mb-2">
+                        <div class="col-6">
+                            <label class="form-label">D30 Retention (%)</label>
+                            <input type="number" name="retention_30d" class="form-control form-control-sm" min="0" max="100">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">D90 Retention (%)</label>
+                            <input type="number" name="retention_90d" class="form-control form-control-sm" min="0" max="100">
+                        </div>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label">LTV (₹)</label>
+                            <input type="number" name="ltv" class="form-control form-control-sm" min="0">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">ARPU (₹)</label>
+                            <input type="number" name="arpu" class="form-control form-control-sm" min="0">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-danger w-100 btn-sm">
+                        <i class="fas fa-user-plus me-1"></i> Add User Snapshot
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
